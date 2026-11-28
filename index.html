@@ -12,8 +12,8 @@
   <br><br>
   <textarea id="body" rows="12" cols="50" placeholder='{"key": "value"}'></textarea>
   <br><br>
-  <button type="button" onclick="send(false)">POST</button>
-  <button type="button" onclick="send(true)">POST direct</button>
+  <button type="button" onclick="send('POST')">POST</button>
+  <button type="button" onclick="send('GET')">GET</button>
   <pre id="out"></pre>
 
   <script>
@@ -27,27 +27,25 @@
       previewEl.textContent = nameEl.value;
     });
 
-    async function send(direct) {
+    async function send(method) {
       const name = nameEl.value.trim();
       if (!name) {
         outEl.textContent = 'enter name after state/';
         return;
       }
 
-      const payload = bodyEl.value;
       const encodedName = name.split('/').map(encodeURIComponent).join('/');
-      const url = direct
-        ? base + encodedName
-        : '/api/state?name=' + encodeURIComponent(name);
+      const url = '/api/state?name=' + encodeURIComponent(name);
 
-      outEl.textContent = 'sending to ' + base + encodedName + '...';
+      outEl.textContent = method + ' ' + base + encodedName + '...';
 
       try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: payload
-        });
+        const opts = { method };
+        if (method === 'POST') {
+          opts.headers = { 'Content-Type': 'application/json' };
+          opts.body = bodyEl.value;
+        }
+        const res = await fetch(url, opts);
         const text = await res.text();
         outEl.textContent = res.status + ' ' + res.statusText + '\n\n' + text;
       } catch (err) {
