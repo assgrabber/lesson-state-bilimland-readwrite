@@ -19,22 +19,17 @@ module.exports = async function handler(req, res) {
   const targetUrl =
     'https://lesson-state-service.bilimland.kz/v1/state/' + encodeURIComponent(name);
 
-  let body;
-  if (req.body === undefined || req.body === null) {
-    body = '';
-  } else if (typeof req.body === 'string') {
-    body = req.body;
-  } else if (Buffer.isBuffer(req.body)) {
-    body = req.body.toString('utf8');
-  } else {
-    body = JSON.stringify(req.body);
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(chunk);
   }
+  const body = Buffer.concat(chunks);
 
   try {
     const upstream = await fetch(targetUrl, {
       method: 'POST',
       headers: {
-        'Content-Type': req.headers['content-type'] || 'application/json'
+        'Content-Type': 'application/json'
       },
       body
     });
@@ -47,5 +42,11 @@ module.exports = async function handler(req, res) {
     return res.status(upstream.status).send(text);
   } catch (err) {
     return res.status(502).send('Proxy error: ' + err.message);
+  }
+};
+
+module.exports.config = {
+  api: {
+    bodyParser: false
   }
 };

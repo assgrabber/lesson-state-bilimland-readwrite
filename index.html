@@ -35,12 +35,6 @@
       }
 
       const payload = bodyEl.value;
-      let contentType = 'text/plain';
-      try {
-        JSON.parse(payload);
-        contentType = 'application/json';
-      } catch (e) {}
-
       const url = direct
         ? base + encodeURIComponent(name)
         : '/api/state?name=' + encodeURIComponent(name);
@@ -50,7 +44,7 @@
       try {
         const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': contentType },
+          headers: { 'Content-Type': 'application/json' },
           body: payload
         });
         const text = await res.text();
