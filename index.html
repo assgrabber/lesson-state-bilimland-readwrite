@@ -35,11 +35,12 @@
       }
 
       const payload = bodyEl.value;
+      const encodedName = name.split('/').map(encodeURIComponent).join('/');
       const url = direct
-        ? base + encodeURIComponent(name)
+        ? base + encodedName
         : '/api/state?name=' + encodeURIComponent(name);
 
-      outEl.textContent = 'sending...';
+      outEl.textContent = 'sending to ' + base + encodedName + '...';
 
       try {
         const res = await fetch(url, {
